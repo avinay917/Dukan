@@ -12,7 +12,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { formatINR } from "@/lib/catalog";
+import { assetUrl, formatINR } from "@/lib/catalog";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -241,7 +241,7 @@ export default function CheckoutPage() {
                 className="flex items-center gap-3"
               >
                 <img
-                  src={item.product.image}
+                  src={assetUrl(item.product.image)}
                   alt={item.product.name}
                   className="h-12 w-12 rounded-lg object-cover bg-zinc-100 shrink-0"
                 />

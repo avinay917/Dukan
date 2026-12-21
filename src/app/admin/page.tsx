@@ -10,7 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { formatINR } from "@/lib/catalog";
+import { assetUrl, formatINR } from "@/lib/catalog";
 import { CategoryId, OrderStatus } from "@/lib/types";
 
 const ORDER_STATUSES: OrderStatus[] = [
@@ -348,7 +348,7 @@ export default function AdminDashboardPage() {
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
                       <img
-                        src={p.image}
+                        src={assetUrl(p.image)}
                         alt={p.name}
                         className="h-10 w-10 rounded-lg object-cover shrink-0"
                       />

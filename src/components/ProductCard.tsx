@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Heart, Plus, Star } from "lucide-react";
 import { Product } from "@/lib/types";
-import { formatINR } from "@/lib/catalog";
+import { assetUrl, formatINR } from "@/lib/catalog";
 import { useStore } from "@/context/StoreContext";
 
 export function ProductCard({ product }: { product: Product }) {
@@ -20,7 +20,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="relative aspect-square overflow-hidden bg-[#F5F2EC]">
         <Link href={`/product/${product.id}`} className="block h-full w-full">
           <img
-            src={product.image}
+            src={assetUrl(product.image)}
             alt={product.name}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />

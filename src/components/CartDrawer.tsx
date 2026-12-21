@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { formatINR } from "@/lib/catalog";
+import { assetUrl, formatINR } from "@/lib/catalog";
 
 export function CartDrawer() {
   const {
@@ -102,7 +102,7 @@ export function CartDrawer() {
                 className="flex gap-3.5 rounded-2xl border border-[#EAE5DD] bg-white p-3.5"
               >
                 <img
-                  src={item.product.image}
+                  src={assetUrl(item.product.image)}
                   alt={item.product.name}
                   className="h-20 w-20 rounded-xl object-cover bg-zinc-100 shrink-0"
                 />

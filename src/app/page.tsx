@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { ArrowRight, ShieldCheck, Sparkles, Truck, RefreshCw } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { CATEGORIES } from "@/lib/catalog";
+import { CATEGORIES, assetUrl } from "@/lib/catalog";
 import { ProductCard } from "@/components/ProductCard";
 
 type SortOption = "featured" | "price-asc" | "price-desc" | "rating";
@@ -94,7 +94,7 @@ export default function HomePage() {
 
             <div className="relative h-64 sm:h-80 lg:h-full lg:col-span-6">
               <img
-                src="/images/hero-banner.jpg"
+                src={assetUrl("/images/hero-banner.jpg")}
                 alt="Curated Dukan lifestyle collection"
                 className="h-full w-full object-cover"
               />

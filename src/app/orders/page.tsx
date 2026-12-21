@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, MapPin, Package, Truck } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { formatINR } from "@/lib/catalog";
+import { assetUrl, formatINR } from "@/lib/catalog";
 import { OrderStatus } from "@/lib/types";
 
 const STEPS: OrderStatus[] = [
@@ -159,7 +159,7 @@ function OrdersContent() {
                       className="flex items-center gap-3 rounded-xl bg-[#FAF8F5] p-3"
                     >
                       <img
-                        src={item.product.image}
+                        src={assetUrl(item.product.image)}
                         alt={item.product.name}
                         className="h-12 w-12 rounded-lg object-cover shrink-0"
                       />
