@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { Heart, Minus, Plus, Star } from "lucide-react";
 import { Product } from "@/lib/types";
 import { assetUrl, formatINR } from "@/lib/catalog";
@@ -23,7 +24,10 @@ export function ProductCard({ product }: { product: Product }) {
   const qtyInCart = cartItem?.quantity ?? 0;
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-[#EAE5DD] bg-white shadow-2xs">
+    <motion.article
+      whileTap={{ scale: 0.98 }}
+      className="flex flex-col overflow-hidden rounded-2xl border border-[#EAE5DD] bg-white shadow-2xs"
+    >
       {/* Image */}
       <div className="relative aspect-square overflow-hidden bg-[#F5F2EC]">
         <Link href={`/product/${product.id}`} className="block h-full w-full">
@@ -125,6 +129,6 @@ export function ProductCard({ product }: { product: Product }) {
           )}
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }
