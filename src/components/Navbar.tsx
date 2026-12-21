@@ -5,15 +5,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
-  Heart,
+  ChevronDown,
   MapPin,
-  Package,
   Search,
-  ShoppingBag,
   Store,
-  LayoutDashboard,
   User,
   X,
+  Zap,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 
@@ -21,11 +19,8 @@ export function Navbar() {
   const {
     searchQuery,
     setSearchQuery,
-    cartCount,
-    wishlist,
     pincode,
     setPincode,
-    setCartOpen,
     user,
     notifications,
     unreadNotifications,
@@ -53,45 +48,42 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#EAE5DD] bg-[#FAF8F5]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        {/* Brand + Location */}
-        <div className="flex items-center gap-4">
+    <header className="sticky top-0 z-40 border-b border-[#EAE5DD] bg-[#FAF8F5]/95 backdrop-blur-md px-4 pt-3 pb-3 space-y-2.5">
+      {/* Top App Bar: Brand + Delivery ETA + Actions */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
           <Link
             href="/"
             id="nav-brand-logo"
-            className="flex items-center gap-2.5 group"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E85D22] text-white shadow-xs active:scale-95 transition-transform"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E85D22] text-white shadow-sm transition-transform group-hover:scale-105">
-              <Store className="h-5 w-5" />
-            </span>
-            <div className="flex flex-col">
-              <span className="text-lg font-bold tracking-tight text-zinc-900 leading-none">
-                Dukan
-              </span>
-              <span className="text-[10px] font-medium uppercase tracking-widest text-zinc-500">
-                Everyday Store
-              </span>
-            </div>
+            <Store className="h-5 w-5" />
           </Link>
 
-          <div className="hidden lg:flex items-center">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#E85D22]">
+              <Zap className="h-3 w-3 fill-[#E85D22]" />
+              <span>Express Delivery</span>
+            </div>
+
             {editingPin ? (
-              <form onSubmit={savePincode} className="flex items-center gap-1.5">
+              <form
+                onSubmit={savePincode}
+                className="flex items-center gap-1 mt-0.5"
+              >
                 <input
                   type="text"
                   maxLength={6}
                   value={pinDraft}
                   onChange={(e) => setPinDraft(e.target.value)}
-                  className="w-24 rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-mono focus:border-[#E85D22] focus:outline-none"
-                  placeholder="560038"
+                  className="w-20 rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-xs font-mono focus:border-[#E85D22] focus:outline-none"
                   autoFocus
                 />
                 <button
                   type="submit"
-                  className="rounded-lg bg-zinc-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-zinc-800"
+                  className="rounded-md bg-zinc-900 px-2 py-0.5 text-[11px] font-semibold text-white"
                 >
-                  Save
+                  OK
                 </button>
               </form>
             ) : (
@@ -101,88 +93,20 @@ export function Navbar() {
                   setPinDraft(pincode);
                   setEditingPin(true);
                 }}
-                className="flex items-center gap-1.5 rounded-full border border-[#EAE5DD] bg-white px-3 py-1.5 text-xs text-zinc-600 hover:border-zinc-300 transition-colors"
+                className="flex items-center gap-1 text-xs font-bold text-zinc-900 truncate cursor-pointer"
               >
-                <MapPin className="h-3.5 w-3.5 text-[#E85D22]" />
-                <span>Deliver to</span>
-                <span className="font-mono font-semibold text-zinc-900">
-                  {pincode}
+                <MapPin className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
+                <span className="truncate">
+                  Dukan · <span className="font-mono">{pincode}</span>
                 </span>
+                <ChevronDown className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
               </button>
             )}
           </div>
         </div>
 
-        {/* Search Bar */}
-        <div className="relative flex-1 max-w-md">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-          <input
-            id="global-search-input"
-            type="text"
-            value={searchQuery}
-            onChange={handleSearchChange}
-            placeholder="Search headphones, bags, honey, sneakers..."
-            className="w-full rounded-xl border border-[#EAE5DD] bg-white py-2 pl-10 pr-8 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#E85D22] focus:outline-none focus:ring-2 focus:ring-[#E85D22]/15 transition-all"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
-
-        {/* Desktop Nav Actions */}
-        <nav className="flex items-center gap-1.5 sm:gap-2">
-          <Link
-            href="/orders"
-            id="nav-orders-link"
-            className={`hidden sm:flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
-              pathname === "/orders"
-                ? "bg-zinc-900 text-white"
-                : "text-zinc-700 hover:bg-white"
-            }`}
-          >
-            <Package className="h-4 w-4" />
-            <span>Orders</span>
-          </Link>
-
-          <Link
-            href="/wishlist"
-            id="nav-wishlist-link"
-            className={`relative hidden lg:flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
-              pathname === "/wishlist"
-                ? "bg-zinc-900 text-white"
-                : "text-zinc-700 hover:bg-white"
-            }`}
-          >
-            <Heart className="h-4 w-4" />
-            <span>Wishlist</span>
-            {wishlist.length > 0 && (
-              <span className="ml-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E85D22] px-1 text-[10px] font-bold text-white">
-                {wishlist.length}
-              </span>
-            )}
-          </Link>
-
-          <Link
-            href="/admin"
-            id="nav-admin-link"
-            className={`hidden md:flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
-              pathname === "/admin"
-                ? "bg-zinc-900 text-white"
-                : "text-zinc-700 hover:bg-white"
-            }`}
-          >
-            <LayoutDashboard className="h-4 w-4" />
-            <span>Seller</span>
-          </Link>
-
-          {/* Notifications Bell */}
+        {/* Right Icons: Bell + Profile */}
+        <div className="flex items-center gap-2 shrink-0">
           <div className="relative">
             <button
               type="button"
@@ -191,18 +115,18 @@ export function Navbar() {
                 markAllNotificationsRead();
               }}
               aria-label="Notifications"
-              className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#EAE5DD] bg-white text-zinc-700 hover:border-zinc-300 cursor-pointer"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#EAE5DD] bg-white text-zinc-700 active:scale-95 transition-transform cursor-pointer"
             >
               <Bell className="h-4 w-4" />
               {unreadNotifications > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E85D22] px-1 text-[10px] font-bold text-white">
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E85D22] px-1 text-[10px] font-bold text-white">
                   {unreadNotifications}
                 </span>
               )}
             </button>
 
             {notifOpen && (
-              <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-[#EAE5DD] bg-white p-3 shadow-xl z-50">
+              <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-[#EAE5DD] bg-white p-3 shadow-xl z-50">
                 <div className="flex items-center justify-between border-b border-[#EAE5DD] pb-2 mb-2">
                   <span className="text-xs font-bold text-zinc-900">
                     Notifications
@@ -215,7 +139,7 @@ export function Navbar() {
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
-                <div className="max-h-64 overflow-y-auto space-y-2">
+                <div className="max-h-60 overflow-y-auto space-y-2">
                   {notifications.slice(0, 6).map((n) => (
                     <div
                       key={n.id}
@@ -233,31 +157,41 @@ export function Navbar() {
           <Link
             href="/account"
             id="nav-account-link"
-            className={`hidden sm:flex items-center gap-1.5 rounded-xl border border-[#EAE5DD] bg-white px-3 py-2 text-xs font-semibold transition-colors ${
-              pathname === "/account"
-                ? "border-zinc-900 text-zinc-900"
-                : "text-zinc-700 hover:border-zinc-300"
-            }`}
+            aria-label="Account"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#EAE5DD] bg-white text-zinc-800 active:scale-95 transition-transform"
           >
-            <User className="h-3.5 w-3.5 text-[#E85D22]" />
-            <span>{user ? user.name.split(" ")[0] : "Sign In"}</span>
-          </Link>
-
-          <button
-            id="nav-cart-button"
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="relative flex items-center gap-2 rounded-xl bg-zinc-900 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-zinc-800 transition-colors cursor-pointer"
-          >
-            <ShoppingBag className="h-4 w-4" />
-            <span className="hidden sm:inline">Cart</span>
-            {cartCount > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E85D22] px-1.5 text-[11px] font-bold text-white">
-                {cartCount}
+            {user ? (
+              <span className="text-xs font-extrabold text-[#E85D22]">
+                {user.name.charAt(0).toUpperCase()}
               </span>
+            ) : (
+              <User className="h-4 w-4" />
             )}
+          </Link>
+        </div>
+      </div>
+
+      {/* App Search Bar */}
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+        <input
+          id="global-search-input"
+          type="text"
+          value={searchQuery}
+          onChange={handleSearchChange}
+          placeholder='Search "headphones", "honey", "sneakers"...'
+          className="w-full rounded-2xl border border-[#EAE5DD] bg-white py-2.5 pl-10 pr-9 text-sm text-zinc-900 placeholder:text-zinc-400 shadow-2xs focus:border-[#E85D22] focus:outline-none"
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => setSearchQuery("")}
+            aria-label="Clear search"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-zinc-400 hover:text-zinc-700"
+          >
+            <X className="h-4 w-4" />
           </button>
-        </nav>
+        )}
       </div>
     </header>
   );
