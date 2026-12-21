@@ -4,7 +4,6 @@ import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreContext";
 import { assetUrl } from "@/lib/catalog";
-import { MobileDeviceFrame } from "@/components/MobileDeviceFrame";
 import { AppGate } from "@/components/AppGate";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -47,11 +46,11 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-dvh bg-[#DFDAD0] text-zinc-900">
+      <body className="min-h-dvh bg-[#FAF8F5] text-zinc-900 flex justify-center">
         <StoreProvider>
-          <MobileDeviceFrame>
+          <div className="relative flex h-dvh w-full max-w-[460px] flex-col bg-[#FAF8F5] overflow-hidden sm:border-x sm:border-[#EAE5DD]">
             <AppGate>{children}</AppGate>
-          </MobileDeviceFrame>
+          </div>
         </StoreProvider>
       </body>
     </html>

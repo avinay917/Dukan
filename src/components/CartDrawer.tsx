@@ -48,7 +48,7 @@ export function CartDrawer() {
     <Drawer.Root open={cartOpen} onOpenChange={setCartOpen}>
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs" />
-        <Drawer.Content className="fixed bottom-0 left-1/2 z-50 flex max-h-[85dvh] w-full max-w-[412px] -translate-x-1/2 flex-col rounded-t-3xl bg-[#FAF8F5] shadow-2xl outline-none">
+        <Drawer.Content className="fixed bottom-0 left-1/2 z-50 flex max-h-[85dvh] w-full max-w-[460px] -translate-x-1/2 flex-col rounded-t-3xl bg-[#FAF8F5] shadow-2xl outline-none">
           {/* Native Swipe Handle */}
           <div className="flex justify-center bg-white pt-3 pb-1 rounded-t-3xl">
             <div className="h-1.5 w-11 rounded-full bg-zinc-300" />
