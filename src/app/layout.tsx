@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreContext";
+import { assetUrl } from "@/lib/catalog";
 import { Navbar } from "@/components/Navbar";
 import { CartDrawer } from "@/components/CartDrawer";
 import { MobileBottomNav, ToastBanner } from "@/components/MobileBottomNav";
@@ -23,6 +24,11 @@ export const metadata: Metadata = {
   title: "Dukan — Modern Everyday E-Commerce Store",
   description:
     "Shop curated electronics, fashion, artisan homeware, groceries, and footwear on Dukan with fast delivery and seamless checkout.",
+  manifest: assetUrl("/manifest.webmanifest"),
+  icons: {
+    icon: assetUrl("/icon-512.jpg"),
+    apple: assetUrl("/icon-512.jpg"),
+  },
 };
 
 export default function RootLayout({

@@ -3,11 +3,14 @@
 import React, { useState } from "react";
 import {
   AlertTriangle,
+  ImagePlus,
   IndianRupee,
+  Lock,
   Package,
   Plus,
   ShoppingCart,
   Trash2,
+  Unlock,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { assetUrl, formatINR } from "@/lib/catalog";
@@ -33,11 +36,17 @@ export default function AdminDashboardPage() {
   const {
     products,
     orders,
+    sellerUnlocked,
+    unlockSeller,
+    lockSeller,
     addProduct,
     deleteProduct,
     updateProductStock,
     updateOrderStatus,
   } = useStore();
+
+  const [pinInput, setPinInput] = useState("");
+  const [pinError, setPinError] = useState(false);
 
   const [tab, setTab] = useState<"orders" | "products">("orders");
   const [showAddForm, setShowAddForm] = useState(false);
@@ -50,9 +59,79 @@ export default function AdminDashboardPage() {
   const [mrp, setMrp] = useState("2499");
   const [stock, setStock] = useState("15");
   const [description, setDescription] = useState("");
+  const [customImage, setCustomImage] = useState<string>("");
+
+  if (!sellerUnlocked) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-20">
+        <div className="rounded-3xl border border-[#EAE5DD] bg-white p-8 text-center shadow-sm space-y-5">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E85D22]/10 text-[#E85D22]">
+            <Lock className="h-7 w-7" />
+          </div>
+          <div>
+            <h1 className="text-xl font-extrabold text-zinc-900">
+              Seller Dashboard Locked
+            </h1>
+            <p className="mt-1 text-xs text-zinc-500">
+              Enter your 4-digit Seller PIN to manage inventory &amp; orders.
+              (Demo PIN: <strong className="font-mono">1234</strong>)
+            </p>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!unlockSeller(pinInput)) {
+                setPinError(true);
+              } else {
+                setPinError(false);
+                setPinInput("");
+              }
+            }}
+            className="space-y-3"
+          >
+            <input
+              type="password"
+              maxLength={4}
+              value={pinInput}
+              onChange={(e) => {
+                setPinInput(e.target.value);
+                setPinError(false);
+              }}
+              placeholder="Enter 4-digit PIN (1234)"
+              className="w-full rounded-xl border border-[#EAE5DD] bg-[#FAF8F5] px-4 py-3 text-center font-mono text-lg tracking-widest focus:border-[#E85D22] focus:outline-none"
+            />
+            {pinError && (
+              <p className="text-xs font-medium text-red-600">
+                Incorrect PIN. Try 1234.
+              </p>
+            )}
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-zinc-900 py-3 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+            >
+              Unlock Seller Panel
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
   const lowStockCount = products.filter((p) => p.stock <= 5).length;
+
+  const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setCustomImage(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleAddProduct = (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,21 +143,19 @@ export default function AdminDashboardPage() {
       mrp: Number(mrp) || 1299,
       rating: 4.8,
       reviewCount: 1,
-      image: CATEGORY_IMAGES[category],
+      image: customImage.trim() || CATEGORY_IMAGES[category],
       badge: "New",
       stock: Number(stock) || 10,
       variants: ["Standard"],
       description:
         description.trim() || "Curated quality product added via Dukan Seller.",
-      highlights: [
-        "Quality checked by Dukan",
-        "7-day easy return policy",
-      ],
+      highlights: ["Quality checked by Dukan", "7-day easy return policy"],
       deliveryEstimate: "Tomorrow by 9 PM",
     });
     setName("");
     setBrand("");
     setDescription("");
+    setCustomImage("");
     setShowAddForm(false);
   };
 
@@ -87,25 +164,35 @@ export default function AdminDashboardPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900">
-            Seller & Admin Dashboard
+            Seller &amp; Admin Dashboard
           </h1>
           <p className="mt-1 text-sm text-zinc-500">
-            Manage Dukan inventory, add new products, and update order
+            Manage Dukan inventory, upload product photos, and update order
             fulfillment.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setTab("products");
-            setShowAddForm((s) => !s);
-          }}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#E85D22] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#C94A14] transition-colors cursor-pointer"
-        >
-          <Plus className="h-4 w-4" />
-          Add Product
-        </button>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={lockSeller}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAE5DD] bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+          >
+            <Unlock className="h-3.5 w-3.5" />
+            Lock Panel
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab("products");
+              setShowAddForm((s) => !s);
+            }}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#E85D22] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#C94A14] transition-colors cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            Add Product
+          </button>
+        </div>
       </div>
 
       {/* KPI Cards */}
@@ -185,7 +272,7 @@ export default function AdminDashboardPage() {
             >
               <option value="electronics">Electronics</option>
               <option value="fashion">Fashion</option>
-              <option value="home">Home & Kitchen</option>
+              <option value="home">Home &amp; Kitchen</option>
               <option value="groceries">Groceries</option>
               <option value="footwear">Footwear</option>
             </select>
@@ -215,6 +302,29 @@ export default function AdminDashboardPage() {
               value={stock}
               onChange={(e) => setStock(e.target.value)}
               className="rounded-xl border border-[#EAE5DD] bg-[#FAF8F5] px-3.5 py-2.5 text-sm font-mono focus:border-[#E85D22] focus:outline-none"
+            />
+          </div>
+
+          {/* Image Upload or URL */}
+          <div className="grid gap-4 sm:grid-cols-2 items-center">
+            <label className="flex items-center gap-2.5 rounded-xl border border-dashed border-zinc-300 bg-[#FAF8F5] px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:border-[#E85D22] cursor-pointer">
+              <ImagePlus className="h-4 w-4 text-[#E85D22]" />
+              <span>
+                {customImage ? "Image selected ✓" : "Upload Product Photo"}
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageFile}
+                className="hidden"
+              />
+            </label>
+            <input
+              type="url"
+              placeholder="Or paste image URL (optional)"
+              value={customImage.startsWith("data:") ? "" : customImage}
+              onChange={(e) => setCustomImage(e.target.value)}
+              className="rounded-xl border border-[#EAE5DD] bg-[#FAF8F5] px-3.5 py-2.5 text-xs focus:border-[#E85D22] focus:outline-none"
             />
           </div>
 

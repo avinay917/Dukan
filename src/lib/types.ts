@@ -73,3 +73,24 @@ export interface Coupon {
   value: number;
   minOrder: number;
 }
+
+export interface UserProfile {
+  name: string;
+  phone: string;
+  email: string;
+  role: "customer" | "seller";
+}
+
+export interface SavedAddress extends Address {
+  id: string;
+  label: string;
+  isDefault?: boolean;
+}
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  message: string;
+  createdAt: string;
+  read: boolean;
+}

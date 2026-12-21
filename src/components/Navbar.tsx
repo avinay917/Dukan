@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Bell,
   Heart,
   MapPin,
   Package,
@@ -11,6 +12,7 @@ import {
   ShoppingBag,
   Store,
   LayoutDashboard,
+  User,
   X,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
@@ -24,9 +26,14 @@ export function Navbar() {
     pincode,
     setPincode,
     setCartOpen,
+    user,
+    notifications,
+    unreadNotifications,
+    markAllNotificationsRead,
   } = useStore();
   const [editingPin, setEditingPin] = useState(false);
   const [pinDraft, setPinDraft] = useState(pincode);
+  const [notifOpen, setNotifOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -147,7 +154,7 @@ export function Navbar() {
           <Link
             href="/wishlist"
             id="nav-wishlist-link"
-            className={`relative hidden sm:flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+            className={`relative hidden lg:flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
               pathname === "/wishlist"
                 ? "bg-zinc-900 text-white"
                 : "text-zinc-700 hover:bg-white"
@@ -173,6 +180,67 @@ export function Navbar() {
           >
             <LayoutDashboard className="h-4 w-4" />
             <span>Seller</span>
+          </Link>
+
+          {/* Notifications Bell */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setNotifOpen((o) => !o);
+                markAllNotificationsRead();
+              }}
+              aria-label="Notifications"
+              className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#EAE5DD] bg-white text-zinc-700 hover:border-zinc-300 cursor-pointer"
+            >
+              <Bell className="h-4 w-4" />
+              {unreadNotifications > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E85D22] px-1 text-[10px] font-bold text-white">
+                  {unreadNotifications}
+                </span>
+              )}
+            </button>
+
+            {notifOpen && (
+              <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-[#EAE5DD] bg-white p-3 shadow-xl z-50">
+                <div className="flex items-center justify-between border-b border-[#EAE5DD] pb-2 mb-2">
+                  <span className="text-xs font-bold text-zinc-900">
+                    Notifications
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setNotifOpen(false)}
+                    className="text-zinc-400 hover:text-zinc-700"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <div className="max-h-64 overflow-y-auto space-y-2">
+                  {notifications.slice(0, 6).map((n) => (
+                    <div
+                      key={n.id}
+                      className="rounded-xl bg-[#FAF8F5] p-2.5 text-xs"
+                    >
+                      <p className="font-semibold text-zinc-900">{n.title}</p>
+                      <p className="mt-0.5 text-zinc-600">{n.message}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <Link
+            href="/account"
+            id="nav-account-link"
+            className={`hidden sm:flex items-center gap-1.5 rounded-xl border border-[#EAE5DD] bg-white px-3 py-2 text-xs font-semibold transition-colors ${
+              pathname === "/account"
+                ? "border-zinc-900 text-zinc-900"
+                : "text-zinc-700 hover:border-zinc-300"
+            }`}
+          >
+            <User className="h-3.5 w-3.5 text-[#E85D22]" />
+            <span>{user ? user.name.split(" ")[0] : "Sign In"}</span>
           </Link>
 
           <button

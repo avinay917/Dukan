@@ -1,12 +1,12 @@
 "use client";
 
-import React, { Suspense } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, MapPin, Package, Truck } from "lucide-react";
+import { CheckCircle2, FileText, MapPin, Package, Printer, X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { assetUrl, formatINR } from "@/lib/catalog";
-import { OrderStatus } from "@/lib/types";
+import { Order, OrderStatus } from "@/lib/types";
 
 const STEPS: OrderStatus[] = [
   "Placed",
@@ -20,6 +20,7 @@ function OrdersContent() {
   const { orders } = useStore();
   const searchParams = useSearchParams();
   const newlyPlacedId = searchParams.get("new");
+  const [invoiceOrder, setInvoiceOrder] = useState<Order | null>(null);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
@@ -29,7 +30,7 @@ function OrdersContent() {
             My Orders
           </h1>
           <p className="mt-1 text-sm text-zinc-500">
-            Track live delivery status and view order history.
+            Track live delivery status, view history, and download GST invoices.
           </p>
         </div>
         <Link
@@ -91,11 +92,21 @@ function OrdersContent() {
                     </p>
                   </div>
 
-                  <div className="text-right">
-                    <span className="block text-xs text-zinc-500">Total</span>
-                    <span className="font-mono text-base font-bold text-zinc-900">
-                      {formatINR(order.total)}
-                    </span>
+                  <div className="flex items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setInvoiceOrder(order)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAE5DD] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:border-zinc-300 cursor-pointer"
+                    >
+                      <FileText className="h-3.5 w-3.5 text-[#E85D22]" />
+                      Invoice
+                    </button>
+                    <div className="text-right">
+                      <span className="block text-xs text-zinc-500">Total</span>
+                      <span className="font-mono text-base font-bold text-zinc-900">
+                        {formatINR(order.total)}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
@@ -193,6 +204,99 @@ function OrdersContent() {
               </article>
             );
           })}
+        </div>
+      )}
+
+      {/* Printable Invoice Modal */}
+      {invoiceOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-3xl bg-white p-6 sm:p-8 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between border-b border-[#EAE5DD] pb-4">
+              <div>
+                <h2 className="text-lg font-extrabold text-zinc-900">
+                  Dukan Tax Invoice
+                </h2>
+                <p className="text-xs text-zinc-500">
+                  Order <span className="font-mono">{invoiceOrder.id}</span> ·{" "}
+                  {new Date(invoiceOrder.createdAt).toLocaleDateString("en-IN")}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInvoiceOrder(null)}
+                className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="text-xs text-zinc-600 space-y-1">
+              <p className="font-semibold text-zinc-900">Billed To:</p>
+              <p>{invoiceOrder.address.fullName}</p>
+              <p>
+                {invoiceOrder.address.street}, {invoiceOrder.address.city},{" "}
+                {invoiceOrder.address.state} - {invoiceOrder.address.pincode}
+              </p>
+            </div>
+
+            <div className="divide-y divide-[#EAE5DD] border-y border-[#EAE5DD] text-xs">
+              {invoiceOrder.items.map((item) => (
+                <div
+                  key={`${item.product.id}-${item.selectedVariant ?? "i"}`}
+                  className="flex justify-between py-2.5"
+                >
+                  <span>
+                    {item.product.name} × {item.quantity}
+                  </span>
+                  <span className="font-mono font-semibold">
+                    {formatINR(item.product.price * item.quantity)}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-1 text-xs">
+              <div className="flex justify-between text-zinc-600">
+                <span>Subtotal (incl. GST)</span>
+                <span className="font-mono">
+                  {formatINR(invoiceOrder.subtotal)}
+                </span>
+              </div>
+              {invoiceOrder.discount > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <span>Discount</span>
+                  <span className="font-mono">
+                    -{formatINR(invoiceOrder.discount)}
+                  </span>
+                </div>
+              )}
+              <div className="flex justify-between text-zinc-600">
+                <span>Delivery</span>
+                <span className="font-mono">
+                  {invoiceOrder.deliveryFee === 0
+                    ? "FREE"
+                    : formatINR(invoiceOrder.deliveryFee)}
+                </span>
+              </div>
+              <div className="flex justify-between pt-2 text-sm font-bold text-zinc-900 border-t border-[#EAE5DD]">
+                <span>Grand Total ({invoiceOrder.paymentMethod})</span>
+                <span className="font-mono">
+                  {formatINR(invoiceOrder.total)}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800 cursor-pointer"
+              >
+                <Printer className="h-4 w-4" />
+                Print / Save PDF
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

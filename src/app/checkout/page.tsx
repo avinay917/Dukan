@@ -23,15 +23,25 @@ export default function CheckoutPage() {
     cartDeliveryFee,
     cartTotal,
     pincode,
+    savedAddresses,
     placeOrder,
   } = useStore();
 
-  const [fullName, setFullName] = useState("Aarav Sharma");
-  const [phone, setPhone] = useState("+91 98765 43210");
-  const [street, setStreet] = useState("42 Indiranagar 100ft Road");
-  const [city, setCity] = useState("Bengaluru");
-  const [stateName, setStateName] = useState("Karnataka");
-  const [pin, setPin] = useState(pincode);
+  const defaultAddr = savedAddresses[0];
+  const [fullName, setFullName] = useState(
+    defaultAddr?.fullName ?? "Aarav Sharma"
+  );
+  const [phone, setPhone] = useState(
+    defaultAddr?.phone ?? "+91 98765 43210"
+  );
+  const [street, setStreet] = useState(
+    defaultAddr?.street ?? "42 Indiranagar 100ft Road"
+  );
+  const [city, setCity] = useState(defaultAddr?.city ?? "Bengaluru");
+  const [stateName, setStateName] = useState(
+    defaultAddr?.state ?? "Karnataka"
+  );
+  const [pin, setPin] = useState(defaultAddr?.pincode ?? pincode);
   const [paymentMethod, setPaymentMethod] = useState<"UPI" | "Card" | "COD">(
     "UPI"
   );
@@ -93,9 +103,32 @@ export default function CheckoutPage() {
         <div className="lg:col-span-7 space-y-6">
           {/* Shipping Address */}
           <section className="rounded-2xl border border-[#EAE5DD] bg-white p-6 space-y-4">
-            <h2 className="text-base font-bold text-zinc-900">
-              1. Delivery Address
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-zinc-900">
+                1. Delivery Address
+              </h2>
+              {savedAddresses.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {savedAddresses.map((addr) => (
+                    <button
+                      key={addr.id}
+                      type="button"
+                      onClick={() => {
+                        setFullName(addr.fullName);
+                        setPhone(addr.phone);
+                        setStreet(addr.street);
+                        setCity(addr.city);
+                        setStateName(addr.state);
+                        setPin(addr.pincode);
+                      }}
+                      className="rounded-full border border-[#EAE5DD] bg-[#FAF8F5] px-3 py-1 text-[11px] font-semibold text-zinc-700 hover:border-[#E85D22] cursor-pointer"
+                    >
+                      Use {addr.label} ({addr.pincode})
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>

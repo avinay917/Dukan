@@ -4,11 +4,14 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { COUPONS, INITIAL_ORDERS, INITIAL_PRODUCTS } from "@/lib/catalog";
 import {
   Address,
+  AppNotification,
   CartItem,
   CategoryId,
   Order,
   OrderStatus,
   Product,
+  SavedAddress,
+  UserProfile,
 } from "@/lib/types";
 
 interface StoreContextValue {
@@ -16,6 +19,10 @@ interface StoreContextValue {
   cart: CartItem[];
   wishlist: string[];
   orders: Order[];
+  user: UserProfile | null;
+  savedAddresses: SavedAddress[];
+  notifications: AppNotification[];
+  sellerUnlocked: boolean;
   searchQuery: string;
   selectedCategory: CategoryId;
   pincode: string;
@@ -41,23 +48,62 @@ interface StoreContextValue {
   addProduct: (product: Omit<Product, "id">) => void;
   deleteProduct: (productId: string) => void;
   updateProductStock: (productId: string, stock: number) => void;
+  loginUser: (profile: UserProfile) => void;
+  logoutUser: () => void;
+  addSavedAddress: (addr: Omit<SavedAddress, "id">) => void;
+  deleteSavedAddress: (id: string) => void;
+  unlockSeller: (pin: string) => boolean;
+  lockSeller: () => void;
+  markAllNotificationsRead: () => void;
   showToast: (msg: string) => void;
   cartSubtotal: number;
   cartDiscount: number;
   cartDeliveryFee: number;
   cartTotal: number;
   cartCount: number;
+  unreadNotifications: number;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-const STORAGE_KEY = "dukan_store_v1";
+const STORAGE_KEY = "dukan_store_v2";
+
+const DEFAULT_ADDRESSES: SavedAddress[] = [
+  {
+    id: "addr-1",
+    label: "Home",
+    fullName: "Aarav Sharma",
+    phone: "+91 98765 43210",
+    street: "42 Indiranagar 100ft Road",
+    city: "Bengaluru",
+    state: "Karnataka",
+    pincode: "560038",
+    isDefault: true,
+  },
+];
+
+const INITIAL_NOTIFICATIONS: AppNotification[] = [
+  {
+    id: "notif-welcome",
+    title: "Welcome to Dukan!",
+    message: "Use code DUKAN10 at checkout for 10% off on orders above ₹1,000.",
+    createdAt: new Date().toISOString(),
+    read: false,
+  },
+];
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [savedAddresses, setSavedAddresses] =
+    useState<SavedAddress[]>(DEFAULT_ADDRESSES);
+  const [notifications, setNotifications] = useState<AppNotification[]>(
+    INITIAL_NOTIFICATIONS
+  );
+  const [sellerUnlocked, setSellerUnlocked] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>("all");
   const [pincode, setPincode] = useState("560038");
@@ -78,6 +124,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (Array.isArray(parsed.wishlist)) setWishlist(parsed.wishlist);
         if (Array.isArray(parsed.orders) && parsed.orders.length > 0) {
           setOrders(parsed.orders);
+        }
+        if (parsed.user) setUser(parsed.user);
+        if (Array.isArray(parsed.savedAddresses) && parsed.savedAddresses.length > 0) {
+          setSavedAddresses(parsed.savedAddresses);
+        }
+        if (Array.isArray(parsed.notifications)) {
+          setNotifications(parsed.notifications);
+        }
+        if (typeof parsed.sellerUnlocked === "boolean") {
+          setSellerUnlocked(parsed.sellerUnlocked);
         }
         if (typeof parsed.pincode === "string") setPincode(parsed.pincode);
         if (typeof parsed.appliedCoupon === "string") {
@@ -101,6 +157,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           cart,
           wishlist,
           orders,
+          user,
+          savedAddresses,
+          notifications,
+          sellerUnlocked,
           pincode,
           appliedCoupon,
         })
@@ -108,13 +168,38 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage errors
     }
-  }, [products, cart, wishlist, orders, pincode, appliedCoupon, hydrated]);
+  }, [
+    products,
+    cart,
+    wishlist,
+    orders,
+    user,
+    savedAddresses,
+    notifications,
+    sellerUnlocked,
+    pincode,
+    appliedCoupon,
+    hydrated,
+  ]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
     }, 2600);
+  };
+
+  const pushNotification = (title: string, message: string) => {
+    setNotifications((prev) => [
+      {
+        id: `notif-${Date.now()}`,
+        title,
+        message,
+        createdAt: new Date().toISOString(),
+        read: false,
+      },
+      ...prev,
+    ]);
   };
 
   const addToCart = (product: Product, quantity = 1, variant?: string) => {
@@ -201,8 +286,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     cartSubtotal === 0 || cartSubtotal >= 999 ? 0 : 79;
 
   const cartTotal = Math.max(0, cartSubtotal - cartDiscount + cartDeliveryFee);
-
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const unreadNotifications = notifications.filter((n) => !n.read).length;
 
   const applyCoupon = (code: string) => {
     const clean = code.trim().toUpperCase();
@@ -246,7 +331,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       couponCode: appliedCoupon ?? undefined,
     };
 
-    // Deduct stock
     setProducts((prev) =>
       prev.map((prod) => {
         const boughtQty = cart
@@ -260,6 +344,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
     setOrders((prev) => [newOrder, ...prev]);
     clearCart();
+    pushNotification(
+      `Order ${newOrder.id} Confirmed`,
+      `Your order of ₹${newOrder.total.toLocaleString("en-IN")} via ${paymentMethod} has been placed.`
+    );
     showToast(`Order ${newOrder.id} placed successfully!`);
     return newOrder;
   };
@@ -267,6 +355,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const updateOrderStatus = (orderId: string, status: OrderStatus) => {
     setOrders((prev) =>
       prev.map((ord) => (ord.id === orderId ? { ...ord, status } : ord))
+    );
+    pushNotification(
+      `Order ${orderId} Updated`,
+      `Your order status is now "${status}".`
     );
     showToast(`Order ${orderId} updated to ${status}`);
   };
@@ -293,6 +385,50 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
+  const loginUser = (profile: UserProfile) => {
+    setUser(profile);
+    if (profile.role === "seller") {
+      setSellerUnlocked(true);
+    }
+    showToast(`Welcome, ${profile.name}!`);
+  };
+
+  const logoutUser = () => {
+    setUser(null);
+    setSellerUnlocked(false);
+    showToast("Signed out");
+  };
+
+  const addSavedAddress = (addr: Omit<SavedAddress, "id">) => {
+    const next: SavedAddress = { ...addr, id: `addr-${Date.now()}` };
+    setSavedAddresses((prev) => [next, ...prev]);
+    setPincode(addr.pincode);
+    showToast(`Saved "${addr.label}" address`);
+  };
+
+  const deleteSavedAddress = (id: string) => {
+    setSavedAddresses((prev) => prev.filter((a) => a.id !== id));
+    showToast("Address removed");
+  };
+
+  const unlockSeller = (pin: string) => {
+    if (pin.trim() === "1234") {
+      setSellerUnlocked(true);
+      showToast("Seller Dashboard unlocked");
+      return true;
+    }
+    return false;
+  };
+
+  const lockSeller = () => {
+    setSellerUnlocked(false);
+    showToast("Seller Dashboard locked");
+  };
+
+  const markAllNotificationsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+  };
+
   return (
     <StoreContext.Provider
       value={{
@@ -300,6 +436,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         cart,
         wishlist,
         orders,
+        user,
+        savedAddresses,
+        notifications,
+        sellerUnlocked,
         searchQuery,
         selectedCategory,
         pincode,
@@ -322,12 +462,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         addProduct,
         deleteProduct,
         updateProductStock,
+        loginUser,
+        logoutUser,
+        addSavedAddress,
+        deleteSavedAddress,
+        unlockSeller,
+        lockSeller,
+        markAllNotificationsRead,
         showToast,
         cartSubtotal,
         cartDiscount,
         cartDeliveryFee,
         cartTotal,
         cartCount,
+        unreadNotifications,
       }}
     >
       {children}
