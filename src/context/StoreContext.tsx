@@ -63,6 +63,10 @@ interface StoreContextValue {
     identifier: string,
     password: string
   ) => { ok: boolean; message: string };
+  resetAccountPassword: (
+    identifier: string,
+    newPassword: string
+  ) => { ok: boolean; message: string };
   loginUser: (profile: UserProfile) => void;
   logoutUser: () => void;
   addSavedAddress: (addr: Omit<SavedAddress, "id">) => void;
@@ -484,6 +488,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return { ok: true, message: "Signed in!" };
   };
 
+  const resetAccountPassword = (identifier: string, newPassword: string) => {
+    const clean = identifier.trim().toLowerCase();
+    const idx = registeredUsers.findIndex(
+      (u) => u.email.toLowerCase() === clean || u.phone.toLowerCase() === clean
+    );
+    if (idx === -1) {
+      return {
+        ok: false,
+        message: "No account found with that email or phone.",
+      };
+    }
+    setRegisteredUsers((prev) =>
+      prev.map((u, i) => (i === idx ? { ...u, password: newPassword } : u))
+    );
+    showToast("Password updated!");
+    return { ok: true, message: "Password updated! Please sign in." };
+  };
+
   const logoutUser = () => {
     setUser(null);
     setSellerUnlocked(false);
@@ -559,6 +581,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         updateProductStock,
         registerAccount,
         authenticateUser,
+        resetAccountPassword,
         loginUser,
         logoutUser,
         addSavedAddress,

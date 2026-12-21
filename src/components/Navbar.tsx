@@ -171,28 +171,30 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* App Search Bar */}
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-        <input
-          id="global-search-input"
-          type="text"
-          value={searchQuery}
-          onChange={handleSearchChange}
-          placeholder='Search "headphones", "honey", "sneakers"...'
-          className="w-full rounded-2xl border border-[#EAE5DD] bg-white py-2.5 pl-10 pr-9 text-sm text-zinc-900 placeholder:text-zinc-400 shadow-2xs focus:border-[#E85D22] focus:outline-none"
-        />
-        {searchQuery && (
-          <button
-            type="button"
-            onClick={() => setSearchQuery("")}
-            aria-label="Clear search"
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-zinc-400 hover:text-zinc-700"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        )}
-      </div>
+      {/* App Search Bar (Home Storefront only) */}
+      {pathname === "/" && (
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <input
+            id="global-search-input"
+            type="text"
+            value={searchQuery}
+            onChange={handleSearchChange}
+            placeholder='Search "headphones", "honey", "sneakers"...'
+            className="w-full rounded-2xl border border-[#EAE5DD] bg-white py-2.5 pl-10 pr-9 text-sm text-zinc-900 placeholder:text-zinc-400 shadow-2xs focus:border-[#E85D22] focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-zinc-400 hover:text-zinc-700"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      )}
     </header>
   );
 }
