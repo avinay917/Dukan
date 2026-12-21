@@ -54,7 +54,7 @@ export function CartDrawer() {
       />
 
       {/* Native Mobile Bottom Sheet */}
-      <aside className="relative z-10 flex max-h-[88dvh] w-full max-w-[460px] flex-col rounded-t-3xl bg-[#FAF8F5] shadow-2xl overflow-hidden">
+      <aside className="relative z-10 flex max-h-[88dvh] w-full max-w-[460px] flex-col rounded-t-3xl bg-[#FAF8F5] shadow-2xl overflow-hidden animate-slide-up-sheet">
         {/* Drag Handle */}
         <div className="flex justify-center bg-white pt-2.5 pb-1">
           <div className="h-1 w-10 rounded-full bg-zinc-300" />

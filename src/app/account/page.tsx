@@ -17,6 +17,7 @@ export default function AccountPage() {
     user,
     loginUser,
     logoutUser,
+    resetOnboarding,
     savedAddresses,
     addSavedAddress,
     deleteSavedAddress,
@@ -167,7 +168,7 @@ export default function AccountPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {user.role === "seller" && (
               <Link
                 href="/admin"
@@ -176,6 +177,13 @@ export default function AccountPage() {
                 Open Seller Panel
               </Link>
             )}
+            <button
+              type="button"
+              onClick={resetOnboarding}
+              className="rounded-xl border border-[#EAE5DD] px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+            >
+              Replay Intro
+            </button>
             <button
               type="button"
               onClick={logoutUser}

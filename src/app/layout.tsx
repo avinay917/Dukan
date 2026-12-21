@@ -1,12 +1,10 @@
-import React, { Suspense } from "react";
+import React from "react";
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreContext";
 import { assetUrl } from "@/lib/catalog";
-import { Navbar } from "@/components/Navbar";
-import { CartDrawer } from "@/components/CartDrawer";
-import { MobileBottomNav, ToastBanner } from "@/components/MobileBottomNav";
+import { AppGate } from "@/components/AppGate";
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -51,15 +49,7 @@ export default function RootLayout({
       <body className="min-h-dvh bg-[#E9E4DC] text-zinc-900 flex justify-center">
         <StoreProvider>
           <div className="relative flex min-h-dvh w-full max-w-[460px] flex-col bg-[#FAF8F5] shadow-2xl sm:border-x sm:border-[#DDD6CC]">
-            <Suspense fallback={null}>
-              <Navbar />
-            </Suspense>
-            <CartDrawer />
-            <main className="flex-1 pb-28">{children}</main>
-            <Suspense fallback={null}>
-              <MobileBottomNav />
-            </Suspense>
-            <ToastBanner />
+            <AppGate>{children}</AppGate>
           </div>
         </StoreProvider>
       </body>

@@ -14,7 +14,15 @@ import {
   UserProfile,
 } from "@/lib/types";
 
+interface RegisteredAccount extends UserProfile {
+  password: string;
+}
+
 interface StoreContextValue {
+  hydrated: boolean;
+  hasSeenOnboarding: boolean;
+  completeOnboarding: () => void;
+  resetOnboarding: () => void;
   products: Product[];
   cart: CartItem[];
   wishlist: string[];
@@ -48,6 +56,13 @@ interface StoreContextValue {
   addProduct: (product: Omit<Product, "id">) => void;
   deleteProduct: (productId: string) => void;
   updateProductStock: (productId: string, stock: number) => void;
+  registerAccount: (
+    data: UserProfile & { password: string }
+  ) => { ok: boolean; message: string };
+  authenticateUser: (
+    identifier: string,
+    password: string
+  ) => { ok: boolean; message: string };
   loginUser: (profile: UserProfile) => void;
   logoutUser: () => void;
   addSavedAddress: (addr: Omit<SavedAddress, "id">) => void;
@@ -66,7 +81,7 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-const STORAGE_KEY = "dukan_store_v2";
+const STORAGE_KEY = "dukan_store_v3";
 
 const DEFAULT_ADDRESSES: SavedAddress[] = [
   {
@@ -93,6 +108,10 @@ const INITIAL_NOTIFICATIONS: AppNotification[] = [
 ];
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
+  const [registeredUsers, setRegisteredUsers] = useState<RegisteredAccount[]>(
+    []
+  );
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
@@ -117,6 +136,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
+        if (typeof parsed.hasSeenOnboarding === "boolean") {
+          setHasSeenOnboarding(parsed.hasSeenOnboarding);
+        }
+        if (Array.isArray(parsed.registeredUsers)) {
+          setRegisteredUsers(parsed.registeredUsers);
+        }
         if (Array.isArray(parsed.products) && parsed.products.length > 0) {
           setProducts(parsed.products);
         }
@@ -126,7 +151,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           setOrders(parsed.orders);
         }
         if (parsed.user) setUser(parsed.user);
-        if (Array.isArray(parsed.savedAddresses) && parsed.savedAddresses.length > 0) {
+        if (
+          Array.isArray(parsed.savedAddresses) &&
+          parsed.savedAddresses.length > 0
+        ) {
           setSavedAddresses(parsed.savedAddresses);
         }
         if (Array.isArray(parsed.notifications)) {
@@ -153,6 +181,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
+          hasSeenOnboarding,
+          registeredUsers,
           products,
           cart,
           wishlist,
@@ -169,6 +199,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       // Ignore storage errors
     }
   }, [
+    hasSeenOnboarding,
+    registeredUsers,
     products,
     cart,
     wishlist,
@@ -187,6 +219,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
     }, 2600);
+  };
+
+  const completeOnboarding = () => {
+    setHasSeenOnboarding(true);
+  };
+
+  const resetOnboarding = () => {
+    setHasSeenOnboarding(false);
   };
 
   const pushNotification = (title: string, message: string) => {
@@ -393,6 +433,57 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     showToast(`Welcome, ${profile.name}!`);
   };
 
+  const registerAccount = (data: UserProfile & { password: string }) => {
+    const exists = registeredUsers.some(
+      (u) =>
+        u.email.toLowerCase() === data.email.trim().toLowerCase() ||
+        u.phone.trim() === data.phone.trim()
+    );
+    if (exists) {
+      return {
+        ok: false,
+        message: "Account already exists with this email or phone.",
+      };
+    }
+    const newAcc: RegisteredAccount = {
+      name: data.name.trim(),
+      phone: data.phone.trim(),
+      email: data.email.trim().toLowerCase(),
+      role: data.role,
+      password: data.password,
+    };
+    setRegisteredUsers((prev) => [...prev, newAcc]);
+    loginUser({
+      name: newAcc.name,
+      phone: newAcc.phone,
+      email: newAcc.email,
+      role: newAcc.role,
+    });
+    return { ok: true, message: "Account created!" };
+  };
+
+  const authenticateUser = (identifier: string, password: string) => {
+    const clean = identifier.trim().toLowerCase();
+    const found = registeredUsers.find(
+      (u) =>
+        (u.email.toLowerCase() === clean || u.phone.toLowerCase() === clean) &&
+        u.password === password
+    );
+    if (!found) {
+      return {
+        ok: false,
+        message: "Invalid credentials. Create an account or use Quick Demo.",
+      };
+    }
+    loginUser({
+      name: found.name,
+      phone: found.phone,
+      email: found.email,
+      role: found.role,
+    });
+    return { ok: true, message: "Signed in!" };
+  };
+
   const logoutUser = () => {
     setUser(null);
     setSellerUnlocked(false);
@@ -432,6 +523,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   return (
     <StoreContext.Provider
       value={{
+        hydrated,
+        hasSeenOnboarding,
+        completeOnboarding,
+        resetOnboarding,
         products,
         cart,
         wishlist,
@@ -462,6 +557,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         addProduct,
         deleteProduct,
         updateProductStock,
+        registerAccount,
+        authenticateUser,
         loginUser,
         logoutUser,
         addSavedAddress,
